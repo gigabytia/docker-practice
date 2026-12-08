@@ -73,7 +73,7 @@ git clone https://github.com/gigabytia/docker-practice clean-test
 
 cd clean-test
 
-docker compose -p clean-project up -d --wait
+docker compose -p clean-project up -d --build --wait
 
 docker compose -p clean-project ps
 ```
@@ -118,6 +118,11 @@ Content-type: application/json; charset=utf-8
 Content-length: 30
 
 [{"id":1,"title":"Test task"}]
+```
+
+**Остановка и удаление контейнеров**
+```bash
+docker compose -p clean-project down
 ```
 
 **Короткое объяснение**
@@ -287,7 +292,7 @@ app-1  |        at org.postgresql.core.PGStream.createSocket(PGStream.java:270)
 
 **3. Восстановление работы:**
 ```bash
-docker compose start db
+docker compose start --wait db
 
 curl -i http://localhost:8080/tasks
 ```
