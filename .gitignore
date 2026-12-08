@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.env
+clean-test/
+.DS_Store
+Thumbs.db
