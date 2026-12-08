@@ -18,7 +18,7 @@ API доступен по адресу `http://localhost:8080/tasks`. Если �
 | `POST /tasks` с JSON `{"title":"Test task"}` | `201 Created` и объект с полями `id` и `title` |
 | `GET /tasks` | `200 OK` и массив задач, отсортированный по `id`. Пустой список возвращается как `[]` |
 
-**PowerShell на Windows**
+**CMD на Windows**
 
 ```console
 curl -i -X POST http://localhost:8080/tasks -H "Content-Type: application/json" -d "{\"title\": \"Test task\"}"
