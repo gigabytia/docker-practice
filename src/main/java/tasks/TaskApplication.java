@@ -19,10 +19,13 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class TaskApplication {
     private static final int HTTP_PORT = 8080;
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
+    private static final Logger LOGGER = Logger.getLogger(TaskApplication.class.getName());
 
     private record Task(long id, String title) {}
 
@@ -46,9 +49,11 @@ public final class TaskApplication {
         var server = HttpServer.create(new InetSocketAddress(HTTP_PORT), 0);
         server.createContext("/tasks", exchange -> handleTasks(exchange, database));
         server.start();
+        LOGGER.info(() -> "HTTP server listening on port " + HTTP_PORT);
     }
 
     private static void handleTasks(HttpExchange exchange, DataSource database) throws IOException {
+        String request = exchange.getRequestMethod() + " " + exchange.getRequestURI().getRawPath();
         try (exchange) {
             if (!"/tasks".equals(exchange.getRequestURI().getPath())) {
                 sendJson(exchange, 404, Map.of("error", "Not found"));
@@ -72,8 +77,13 @@ public final class TaskApplication {
                     }
                 }
             } catch (SQLException exception) {
-                exception.printStackTrace(System.err);
+                LOGGER.log(Level.SEVERE, "Database error while handling " + request, exception);
                 sendJson(exchange, 500, Map.of("error", "Database error"));
+            }
+        } finally {
+            int status = exchange.getResponseCode();
+            if (status != -1) {
+                LOGGER.info(() -> request + " -> " + status);
             }
         }
     }
